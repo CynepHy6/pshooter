@@ -94,7 +94,10 @@ fn capture_screen_cmd(
     app: AppHandle,
 ) -> Result<CaptureResult, String> {
     let config = state.config.lock().clone();
-    let result = capture_fullscreen(&config)?;
+    // Вне UI-потока: захват своего WebView иначе может зависнуть.
+    let result = std::thread::spawn(move || capture_fullscreen(&config))
+        .join()
+        .map_err(|_| "Поток захвата завершился с ошибкой".to_string())??;
     *state.last_message.lock() = format!("Сохранено: {}", result.path.display());
     let _ = app.emit("capture-saved", &result);
     Ok(result)
@@ -106,7 +109,9 @@ fn capture_window_cmd(
     app: AppHandle,
 ) -> Result<CaptureResult, String> {
     let config = state.config.lock().clone();
-    let result = capture_active_window(&config)?;
+    let result = std::thread::spawn(move || capture_active_window(&config))
+        .join()
+        .map_err(|_| "Поток захвата завершился с ошибкой".to_string())??;
     *state.last_message.lock() = format!("Сохранено: {}", result.path.display());
     let _ = app.emit("capture-saved", &result);
     Ok(result)

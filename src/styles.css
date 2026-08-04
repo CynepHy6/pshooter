@@ -9,12 +9,12 @@
   --ok: #7dcea0;
 
   font-family: "Segoe UI", "Candara", "Trebuchet MS", sans-serif;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.35;
   color: var(--text);
   background:
-    radial-gradient(1200px 500px at 10% -10%, #243247 0%, transparent 55%),
-    radial-gradient(900px 400px at 100% 0%, #1c2a22 0%, transparent 50%),
+    radial-gradient(900px 360px at 8% -20%, #243247 0%, transparent 55%),
+    radial-gradient(700px 280px at 100% 0%, #1c2a22 0%, transparent 50%),
     var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -25,34 +25,39 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
 }
 
 .panel {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 28px 24px 22px;
+  height: 100%;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 header h1 {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   letter-spacing: 0.02em;
   font-weight: 700;
 }
 
 .subtitle {
-  margin: 6px 0 22px;
+  margin: 2px 0 0;
   color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .field label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 
 .row {
@@ -66,15 +71,15 @@ input[type="text"] {
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--text);
-  border-radius: 10px;
-  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
   outline: none;
 }
 
 button {
   border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 0.65rem 0.95rem;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
   font: inherit;
   font-weight: 600;
   color: #061018;
@@ -95,39 +100,44 @@ button.secondary {
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-top: 16px;
+}
+
+.actions button {
+  flex: 1;
 }
 
 .hints {
-  margin-top: 20px;
-  padding: 12px 14px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--panel) 88%, black);
   color: var(--muted);
+  font-size: 0.86rem;
 }
 
 .hints p {
-  margin: 0.35rem 0;
+  margin: 0.2rem 0;
 }
 
 kbd {
   display: inline-block;
-  padding: 0.1rem 0.4rem;
+  padding: 0.05rem 0.35rem;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: 5px;
   background: #10151c;
   color: var(--text);
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.85em;
+  font-size: 0.82em;
 }
 
 .status {
-  margin-top: 16px;
-  min-height: 1.4em;
+  margin: 0;
+  margin-top: auto;
+  min-height: 1.2em;
   color: var(--ok);
   word-break: break-all;
+  font-size: 0.86rem;
 }
