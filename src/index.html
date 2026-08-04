@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pshooter</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <h1>pshooter</h1>
+        <p class="subtitle">Скриншоты в трее · PrintScreen / Alt+PrintScreen</p>
+      </header>
+
+      <section class="field">
+        <label for="save-dir">Каталог скриншотов</label>
+        <div class="row">
+          <input id="save-dir" type="text" readonly />
+          <button id="pick-dir" type="button">Выбрать…</button>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="open-dir" type="button" class="secondary">Открыть каталог</button>
+        <button id="shot-full" type="button">Скрин экрана</button>
+        <button id="shot-window" type="button">Скрин окна</button>
+      </section>
+
+      <section class="hints">
+        <p><kbd>PrintScreen</kbd> — весь экран → в корне каталога</p>
+        <p><kbd>Alt</kbd>+<kbd>PrintScreen</kbd> — активное окно → подкаталог с именем программы</p>
+        <p>Закрытие окна скрывает его в трей; выход — из меню трея.</p>
+      </section>
+
+      <p id="status" class="status">Загрузка…</p>
+    </main>
+  </body>
+</html>
