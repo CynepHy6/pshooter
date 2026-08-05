@@ -13,6 +13,7 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, WindowEvent,
 };
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -24,15 +25,32 @@ pub struct AppState {
 #[derive(serde::Serialize)]
 struct SettingsDto {
     save_dir: PathBuf,
+    autostart: bool,
     last_message: String,
 }
 
-#[tauri::command]
-fn get_settings(state: tauri::State<'_, Arc<AppState>>) -> SettingsDto {
+fn build_settings(app: &AppHandle, state: &AppState) -> SettingsDto {
+    let autostart = app.autolaunch().is_enabled().unwrap_or_else(|_| {
+        state.config.lock().autostart
+    });
     SettingsDto {
         save_dir: state.config.lock().save_dir.clone(),
+        autostart,
         last_message: state.last_message.lock().clone(),
     }
+}
+
+fn apply_autostart(app: &AppHandle, enabled: bool) -> Result<(), String> {
+    if enabled {
+        app.autolaunch().enable().map_err(|e| e.to_string())
+    } else {
+        app.autolaunch().disable().map_err(|e| e.to_string())
+    }
+}
+
+#[tauri::command]
+fn get_settings(app: AppHandle, state: tauri::State<'_, Arc<AppState>>) -> SettingsDto {
+    build_settings(&app, &state)
 }
 
 #[tauri::command]
@@ -45,10 +63,25 @@ fn set_save_dir(
     cfg.save_dir = PathBuf::from(path);
     cfg.ensure_save_dir()?;
     cfg.save()?;
-    let dto = SettingsDto {
-        save_dir: cfg.save_dir.clone(),
-        last_message: state.last_message.lock().clone(),
-    };
+    drop(cfg);
+    let dto = build_settings(&app, &state);
+    let _ = app.emit("settings-changed", &dto);
+    Ok(dto)
+}
+
+#[tauri::command]
+fn set_autostart(
+    enabled: bool,
+    state: tauri::State<'_, Arc<AppState>>,
+    app: AppHandle,
+) -> Result<SettingsDto, String> {
+    apply_autostart(&app, enabled)?;
+    {
+        let mut cfg = state.config.lock();
+        cfg.autostart = enabled;
+        cfg.save()?;
+    }
+    let dto = build_settings(&app, &state);
     let _ = app.emit("settings-changed", &dto);
     Ok(dto)
 }
@@ -72,10 +105,7 @@ fn pick_save_dir(app: AppHandle, state: tauri::State<'_, Arc<AppState>>) -> Resu
                 .into_owned();
             set_save_dir(path, state, app)
         }
-        None => Ok(SettingsDto {
-            save_dir: state.config.lock().save_dir.clone(),
-            last_message: state.last_message.lock().clone(),
-        }),
+        None => Ok(build_settings(&app, &state)),
     }
 }
 
@@ -173,6 +203,14 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+fn sync_autostart_from_config(app: &AppHandle, state: &AppState) {
+    let want = state.config.lock().autostart;
+    let current = app.autolaunch().is_enabled().unwrap_or(!want);
+    if want != current {
+        let _ = apply_autostart(app, want);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let config = Config::load();
@@ -188,16 +226,24 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .manage(state)
         .invoke_handler(tauri::generate_handler![
             get_settings,
             set_save_dir,
+            set_autostart,
             pick_save_dir,
             open_save_dir,
             capture_screen_cmd,
             capture_window_cmd
         ])
         .setup(|app| {
+            if let Some(state) = app.try_state::<Arc<AppState>>() {
+                sync_autostart_from_config(app.handle(), &state);
+            }
             setup_tray(app.handle())?;
             hotkeys::start_listener(app.handle().clone());
             // Показать настройки при первом запуске из dev — удобнее отладка

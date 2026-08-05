@@ -6,12 +6,15 @@ use std::path::{Path, PathBuf};
 #[serde(default)]
 pub struct Config {
     pub save_dir: PathBuf,
+    /// Запускать при входе в систему (синхронизируется с OS autostart).
+    pub autostart: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
         Self {
             save_dir: default_save_dir(),
+            autostart: false,
         }
     }
 }
